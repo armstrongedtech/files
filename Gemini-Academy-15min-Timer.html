@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Gemini Academy Timer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;700&display=swap');
+        body { background-color: #ffffff; color: #1e293b; font-family: 'Outfit', sans-serif; }
+        .timer-text { font-variant-numeric: tabular-nums; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6">
+    <div class="max-w-4xl w-full text-center space-y-12">
+        <div class="flex items-center justify-center gap-4 mb-8">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
+                <path d="M12 3C12 3 12.5 8.5 18 10.5C12.5 12.5 12 18 12 18C12 18 11.5 12.5 6 10.5C11.5 8.5 12 3 12 3Z" fill="#4285F4" />
+            </svg>
+            <h1 class="text-4xl md:text-5xl font-bold tracking-tight text-[#1e293b]">Gemini <span class="text-[#4285F4]">Academy</span></h1>
+        </div>
+
+        <div class="relative inline-flex items-center justify-center w-72 h-72 md:w-[450px] md:h-[450px]">
+            <svg class="absolute inset-0 w-full h-full -rotate-90">
+                <circle cx="50%" cy="50%" r="48%" stroke="#f1f5f9" stroke-width="12" fill="transparent"></circle>
+                <circle id="progress" cx="50%" cy="50%" r="48%" stroke="#4285F4" stroke-width="12" fill="transparent" stroke-dasharray="100 100" stroke-dashoffset="0" stroke-linecap="round" style="transition: stroke-dashoffset 1s linear;"></circle>
+            </svg>
+            <div id="display" class="text-8xl md:text-[160px] font-bold timer-text">00:00</div>
+        </div>
+
+        <div class="flex items-center justify-center gap-8 pt-8">
+            <button id="toggle" class="bg-[#4285F4] text-white p-6 rounded-full shadow-xl hover:scale-105 transition-transform">
+                <svg id="play" width="40" height="40" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <svg id="pause" class="hidden" width="40" height="40" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            </button>
+            <button id="reset" class="bg-slate-100 text-slate-400 p-5 rounded-full hover:bg-slate-200 transition-colors">
+                <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8m0-5v5h5"/></svg>
+            </button>
+        </div>
+
+        <div class="text-slate-400 text-sm font-medium tracking-widest uppercase mt-12">April 1 & 2, 2026</div>
+    </div>
+
+    <script>
+        let total = 900;
+        let left = total;
+        let active = true;
+        let timer;
+
+        const display = document.getElementById('display');
+        const progress = document.getElementById('progress');
+        const play = document.getElementById('play');
+        const pause = document.getElementById('pause');
+
+        function update() {
+            const m = Math.floor(left / 60).toString().padStart(2, '0');
+            const s = (left % 60).toString().padStart(2, '0');
+            display.innerText = `${m}:${s}`;
+            progress.style.strokeDashoffset = 100 - (left / total * 100);
+            if (left < 10 && active) display.style.color = '#ef4444';
+            else display.style.color = '#1e293b';
+        }
+
+        function start() {
+            if (left <= 0) return;
+            active = true;
+            play.classList.add('hidden');
+            pause.classList.remove('hidden');
+            timer = setInterval(() => {
+                left--;
+                update();
+                if (left <= 0) {
+                    clearInterval(timer);
+                    play.classList.remove('hidden');
+                    pause.classList.add('hidden');
+                }
+            }, 1000);
+        }
+
+        document.getElementById('toggle').onclick = () => {
+            if (active) {
+                active = false;
+                clearInterval(timer);
+                pause.classList.add('hidden');
+                play.classList.remove('hidden');
+            } else {
+                start();
+            }
+        };
+
+        document.getElementById('reset').onclick = () => {
+            clearInterval(timer);
+            left = total;
+            active = false;
+            update();
+            pause.classList.add('hidden');
+            play.classList.remove('hidden');
+        };
+
+        update();
+        start();
+    </script>
+</body>
+</html>
